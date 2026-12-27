@@ -39,7 +39,7 @@ $('tback').onclick=()=>loadPano(true);
 $('tskip').onclick=()=>act({skip:S.loc.n});
 $('bguess').onclick=()=>{if(ME.pin){SND.play('lock');act({locked:S.loc.n})}};
 $('rnext').onclick=()=>{SND.play('click');act({ready:S.loc.n})};
-$('mapbtn').onclick=()=>{$('dock').classList.add('open');gmap.invalidateSize();if(!ME.pin)fitCities()};
+$('mapbtn').onclick=()=>{$('dock').classList.add('open');gmap.invalidateSize();if(!touched)fitCities()};
 $('closemap').onclick=()=>$('dock').classList.remove('open');
 const dock=$('dock');let shrink;
 dock.onpointerenter=e=>{if(e.pointerType!=='touch'){clearTimeout(shrink);dock.classList.add('big')}};

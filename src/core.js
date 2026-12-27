@@ -189,15 +189,16 @@ const tiles=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{ma
 const pinIcon=(c,flag)=>L.divIcon({className:'pin',iconSize:[30,40],iconAnchor:[15,39],html:`<svg viewBox="0 0 30 40"><path d="M15 1.500C7.500 1.500 1.500 7.500 1.500 15 1.500 25 15 38.500 15 38.500S28.500 25 28.500 15C28.500 7.500 22.500 1.500 15 1.500z" fill="${c}" stroke="#fff" stroke-width="2.500"/>${flag?'<path d="M11 8v15M11 8.500h10l-3 3.700 3 3.800H11" fill="none" stroke="#0a2a3a" stroke-width="2.400" stroke-linejoin="round"/>':'<circle cx="15" cy="15" r="5" fill="#fff"/>'}</svg>`});
 const MEC='#0675a3',FOEC='#e5362c';
 const cityBox=k=>{const[,,a,b,r]=CITY[k],y=r/111.3,x=y/Math.cos(a*Math.PI/180);return L.latLngBounds([a-y,b-x],[a+y,b+x])};
-let gmap,rmap,mark,rlay,shown=null,panoN=null;
+let touched=false,gmap,rmap,mark,rlay,shown=null,panoN=null;
 function fitCities(){const b=S.cfg.cities.map(cityBox).reduce((x,y)=>x.extend(y));gmap.invalidateSize();gmap.fitBounds(b,{animate:false})}
 function openRound(){
   if(!gmap){gmap=L.map('gmap',{zoomControl:true,worldCopyJump:true});gmap.attributionControl.setPrefix(false);tiles().addTo(gmap);
     gmap.on('click',e=>{if(!S||S.phase!=='round'||myself()?.done||ME.locked===S.loc.n)return;place([e.latlng.lat,e.latlng.lng]);SND.play('pin');act({pin:ME.pin})});
-    new ResizeObserver(()=>gmap.invalidateSize({pan:false})).observe($('gmap'))}
-  mark?.remove();mark=null;ME.pin=null;$('dock').classList.remove('open','big');
+    for(const ev of['pointerdown','wheel'])$('gmap').addEventListener(ev,()=>touched=true,{capture:true,passive:true});
+    new ResizeObserver(()=>{if(S?.phase==='round'&&!touched&&$('gmap').clientWidth)fitCities();else gmap.invalidateSize({animate:false})}).observe($('gmap'))}
+  mark?.remove();mark=null;ME.pin=null;touched=false;$('dock').classList.remove('open','big');
   fitCities();loadPano();
-  $('jump').replaceChildren(...(S.cfg.cities.length>1?S.cfg.cities.map(k=>mk('button',{type:'button',textContent:CITY[k][0],onclick:()=>gmap.fitBounds(cityBox(k))})):[]));
+  $('jump').replaceChildren(...(S.cfg.cities.length>1?S.cfg.cities.map(k=>mk('button',{type:'button',textContent:CITY[k][0],onclick:()=>{touched=true;gmap.fitBounds(cityBox(k))}})):[]));
 }
 function place(p){ME.pin=p;mark?mark.setLatLng(p):mark=L.marker(p,{icon:pinIcon(MEC),keyboard:false}).addTo(gmap)}
 function loadPano(back){
