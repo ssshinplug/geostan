@@ -85,17 +85,35 @@ function apply(m){
 function push(){if(isHost()){save();send();render()}}
 function save(){store(SS,'geostan-room',role==='solo'||!role?null:{role,room,S:isHost()?S:null,endsAt})}
 
-/* ===== Связь: два публичных брокера сразу, чтобы сбой одного не ломал игру ===== */
+/* ===== Связь: главный путь через Supabase Realtime (обычный порт 443), два публичных MQTT-брокера в запасе.
+   Сообщение уходит по всем путям сразу, повторы не мешают. ===== */
 let nets=[];
 const topic=s=>'geostan-1/'+room+'/'+s;
+const RT=window.GS_RT??API.url.replace(/^http/,'ws')+'/realtime/v1/websocket?vsn=1.0.0&apikey='+API.key;
+function realtime(room,hear,up,got){
+  const T='realtime:geostan-'+room;let w,ref=0,dead=false,hb,again;
+  const tx=(topic,event,payload)=>w?.readyState===1&&w.send(JSON.stringify({topic,event,payload,ref:String(++ref),...(topic===T&&{join_ref:'1'})}));
+  const n={connected:false,publish(t,d){tx(T,'broadcast',{type:'broadcast',event:t.slice(-1),payload:{d}})},end(){dead=true;clearInterval(hb);clearTimeout(again);w?.close()}};
+  const open=()=>{ref=0;w=new WebSocket(RT);
+    w.onopen=()=>{tx(T,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[],private:false}});clearInterval(hb);hb=setInterval(()=>tx('phoenix','heartbeat',{}),25000)};
+    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+      if(m.topic!==T)return;
+      if(m.event==='phx_reply'&&m.payload?.status==='ok'&&!n.connected){n.connected=true;up()}
+      else if(m.event==='broadcast'&&m.payload?.event===hear)got(m.payload.payload?.d);
+      else if(m.event==='phx_error'||m.event==='phx_close')w.close()};
+    w.onclose=()=>{n.connected=false;clearInterval(hb);if(!dead)again=setTimeout(open,2500)}};
+  open();return n;
+}
 function netOpen(){
   netClose();
-  const hear=topic(isHost()?'g':'h');
-  nets=(window.GS_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']).map(u=>{
-    const c=mqtt.connect(u,{reconnectPeriod:2500,connectTimeout:12000,clean:true});
+  const h=isHost()?'g':'h',hear=topic(h);
+  const got=(c,d)=>{if(!role||!nets.includes(c))return;let m;try{m=JSON.parse(String(d))}catch{return}if(m&&typeof m==='object')isHost()?fromGuest(m):fromHost(m)};
+  if(RT){const c=realtime(room,h,()=>send(),d=>got(c,d));nets.push(c)}
+  (window.GS_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']).forEach(u=>{
+    const c=mqtt.connect(u,{reconnectPeriod:4000,connectTimeout:12000,clean:true});
     c.on('connect',()=>c.subscribe(hear,()=>send()));
-    c.on('message',(t,d)=>{if(!role||!nets.includes(c))return;let m;try{m=JSON.parse(d.toString())}catch{return}if(m&&typeof m==='object')isHost()?fromGuest(m):fromHost(m)});
-    c.on('error',()=>{});return c});
+    c.on('message',(t,d)=>got(c,d));
+    c.on('error',()=>{});nets.push(c)});
 }
 function netClose(){nets.forEach(c=>c.end(true));nets=[]}
 const online=()=>nets.some(c=>c.connected);
