@@ -24,7 +24,7 @@ open('index.html','w').write(f'''<!DOCTYPE html>
 {mq}</script>
 <script>{{
 'use strict';
-{R('art.js')}{R('cities.js')}for(const k in CITY)CITY[k][5]=CITY[k][5].split(' ').map(s=>s.split(',').map(Number));
+{R('art.js')}{R('outline.js')}{R('cities.js')}for(const k in CITY)CITY[k][5]=CITY[k][5].split(' ').map(s=>s.split(',').map(Number));
 const KEYS=Object.keys(CITY);
 const at=(k,i)=>{{const c=CITY[k],p=c[5][i];return[c[2]+p[0]/1e4,c[3]+p[1]/1e4]}};
 

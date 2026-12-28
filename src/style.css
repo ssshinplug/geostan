@@ -13,9 +13,7 @@ strong,b,.num{font-variant-numeric:tabular-nums}
 
 /* Фон: тёмная карта страны, выбранные города горят */
 #bg{position:fixed;inset:0;background:var(--bg)}
-#bmap{position:absolute;inset:0;background:var(--bg)!important}
-#bmap .leaflet-tile-pane{filter:invert(1) grayscale(1) brightness(.72) contrast(1.35);opacity:.5}
-#bmap .leaflet-control-attribution{background:none;color:#7d8793;font-size:11px}#bmap .leaflet-control-attribution a{color:inherit}
+#bmap{position:absolute;inset:0;background:var(--bg)!important;cursor:default}
 .dot{width:0!important;height:0!important}
 .dot i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#59626e;border:2px solid var(--bg);transition:.2s;cursor:pointer}
 .dot span{position:absolute;left:11px;top:-11px;font:400 13px/22px var(--f);color:#8d97a3;white-space:nowrap;cursor:pointer;transition:.2s}
@@ -171,4 +169,5 @@ body:has(#game:not([hidden])) #toast{bottom:auto;top:150px}
 .sum{gap:5px}.sum div{padding:8px 6px;font-size:12px;border-radius:11px}.sum b{font-size:14px}
 .tr{grid-template-columns:18px 1.300fr 1fr 1fr 1.100fr;gap:7px;font-size:14px}
 }
+@media(max-width:400px){.head .me{padding:0 5px}.head .me span:last-child{display:none}}
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}.still path.draw{stroke-dashoffset:0}

@@ -21,10 +21,10 @@ const toggleCity=k=>{conf.cities=conf.cities.includes(k)?conf.cities.filter(x=>x
 /* Карта страны за панелью */
 function drawBg(){
   if(!bmap){
-    bmap=L.map('bmap',{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,zoomSnap:.1,fadeAnimation:false});bmap.attributionControl.setPrefix(false);tiles().addTo(bmap);
+    bmap=L.map('bmap',{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,zoomSnap:.05,zoomAnimation:false,attributionControl:false});L.polygon(OUTLINE,{color:'#4a5562',weight:1.5,fillColor:'#161a20',fillOpacity:1,interactive:false}).addTo(bmap);
     for(const k of KEYS)dots[k]=L.marker([CITY[k][2],CITY[k][3]],{keyboard:false,icon:L.divIcon({className:'dot '+(SIDE[k]||''),html:`<i></i><span>${CITY[k][0]}</span>`})}).addTo(bmap).on('click',()=>shown==='menu'&&toggleCity(k));
-    const fit=()=>{if($('bg').hidden)return;const m=innerWidth<=760;bmap.invalidateSize({animate:false});bmap.fitBounds([[40.9,49.500],[55.600,85.500]],m?{paddingTopLeft:[8,8],paddingBottomRight:[8,innerHeight*(shown==='menu'?.72:.6)],animate:false}:{paddingTopLeft:[480,30],paddingBottomRight:[40,30],animate:false})};
-    new ResizeObserver(fit).observe($('bmap'));drawBg.fit=fit;
+    const fit=()=>{if($('bg').hidden)return;const m=innerWidth<=760;bmap.invalidateSize({animate:false});bmap.fitBounds([[40.6,46.5],[55.400,87.300]],m?{paddingTopLeft:[10,14],paddingBottomRight:[10,innerHeight*(shown==='menu'?.72:.6)],animate:false}:{paddingTopLeft:[486,30],paddingBottomRight:[30,30],animate:false})};
+    new ResizeObserver(fit).observe($('bmap'));drawBg.fit=fit;fit();
   }
   const on=(role&&S?S.cfg.cities:conf.cities);for(const k of KEYS)dots[k].getElement()?.classList.toggle('on',on.includes(k));
 }
