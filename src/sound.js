@@ -25,6 +25,7 @@ const SND=(()=>{
     good(){pluck(392,0,.2);pluck(494,.12,.2)},
     low(){tone(233,0,.22,.2,'triangle',196);tone(196,.2,.35,.2,'triangle',147)},
     hit(){tone(150,0,.28,.5,'sine',46);hiss(0,.2,.5,900,180,.7)},
+    deal(){tone(420,0,.12,.3,'square',900);hiss(0,.14,.3,1800,500);pluck(587,.1,.16)},
     win(){[392,494,587,784,587,784,988].forEach((f,i)=>pluck(f,i*.13,.22));tone(196,.8,1,.18,'triangle')},
     lose(){[392,349,311,247].forEach((f,i)=>pluck(f,i*.2,.18))}
   };

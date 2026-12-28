@@ -1,10 +1,13 @@
-/* ===== Правила ===== */
-const HP=6000,SOLO=5,RUSH=15,AUTONEXT=20;
-const mult=r=>r<5?1:1+(r-4)*.5;
+/* ===== Правила =====
+   Дуэль по актуальной системе GeoGuessr (личные множители с апреля 2026):
+   у обоих 6000 здоровья, урон = разница очков × множитель победителя раунда,
+   за выигранный раунд свой множитель растёт на 0,5, после первого ответа остаётся 15 секунд. */
+const HP=6000,SOLO=5,RUSH=15,STEP=.5,MAXR=20,AUTONEXT=9;
 const dist=(a,b)=>{const R=Math.PI/180,x=Math.sin((b[0]-a[0])*R/2),y=Math.sin((b[1]-a[1])*R/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*R)*Math.cos(b[0]*R)*y*y))};
-/* Один город: формула GeoGuessr с размером карты, равным городу.
-   Несколько городов: до 1000 очков за близость по стране и до 4000 за точность внутри города. */
-const points=(km,k,many)=>{if(km<.06)return 5000;const near=Math.exp(-10*km/(2*Math.SQRT2*CITY[k][4]));return Math.round(many?1000*Math.exp(-km/500)+4000*near:5000*near)};
+/* Размер карты: диагональ прямоугольника вокруг всех мест выбранных городов */
+const mapSize=ks=>{let a=90,b=180,c=-90,d=-180;for(const k of ks)CITY[k][5].forEach((_,i)=>{const p=at(k,i);a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])});return dist([a,b],[c,d])};
+const points=(km,size)=>km<.05?5000:Math.round(5000*Math.exp(-10*km/size));
+const holdMs=()=>S.mode==='duel'?(S.round===1?3600:2200):900;
 
 /* ===== Утилиты ===== */
 const $=id=>document.getElementById(id);
@@ -20,7 +23,8 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newId=n=>Array.from({length:n},()=>ABC[rnd(ABC.length)]).join('');
 
 /* ===== Настройки ===== */
-const conf=Object.assign({time:120,move:1,snd:1,vol:70,tick:1,anim:1,cities:['ast','ala','shy','akt','kok','shu']},store(LS,'geostan-conf')||{});
+const conf=Object.assign({time:60,move:1,snd:1,vol:70,tick:1,anim:1,cities:['ast','ala','shy','akt','kok','shu','bor']},store(LS,'geostan-conf')||{});
+if(!conf.v2){conf.v2=1;conf.time=60;if(conf.cities.includes('shu')&&!conf.cities.includes('bor'))conf.cities.push('bor')}
 conf.cities=conf.cities.filter(k=>CITY[k]);
 const saveConf=()=>store(LS,'geostan-conf',conf);
 
@@ -46,20 +50,21 @@ function startRound(same){
   if(!same)S.round++;
   S.loc=pickPlace();S.phase='round';
   S.players.forEach(p=>{p.pin=null;p.done=false;p.km=null;p.pts=0;p.dmg=0;p.skip=false;p.ready=false});
-  endsAt=S.cfg.time?Date.now()+S.cfg.time*1000:null;
+  endsAt=S.cfg.time?Date.now()+S.cfg.time*1000+holdMs():null;
   push();
 }
-function startMatch(){S.round=0;S.hist=[];S.players.forEach(p=>{p.hp=HP;p.total=0});startRound()}
+function startMatch(){S.round=0;S.hist=[];S.players.forEach(p=>{p.hp=HP;p.total=0;p.mult=1;p.sum=0});startRound()}
 function resolve(){
-  const ans=at(S.loc.k,S.loc.i);
-  S.players.forEach(p=>{p.km=p.pin?dist(p.pin,ans):null;p.pts=p.pin?points(p.km,S.loc.k,S.cfg.cities.length>1):0;p.total+=p.pts;p.dmg=0;p.ready=false});
-  S.over=false;S.win=null;
+  const ans=at(S.loc.k,S.loc.i),size=mapSize(S.cfg.cities);
+  S.players.forEach(p=>{p.km=p.pin?dist(p.pin,ans):null;p.pts=p.pin?points(p.km,size):0;p.total+=p.pts;p.sum+=p.km??20000;p.ready=false});
+  S.over=false;S.win=null;S.res=null;
   if(S.mode==='duel'){
-    const[a,b]=S.players,lose=a.pts<b.pts?a:b.pts<a.pts?b:null;
-    if(lose){lose.dmg=Math.round(Math.abs(a.pts-b.pts)*mult(S.round));lose.hp=Math.max(0,lose.hp-lose.dmg);
-      if(!lose.hp){S.over=true;S.win=S.players.find(p=>p!==lose).id}}
+    const[a,b]=S.players,w=a.pts>b.pts?a:b.pts>a.pts?b:null,l=w&&(w===a?b:a);
+    S.res={hp:[a.hp,b.hp],mult:[a.mult,b.mult],win:w?w.id:null,diff:Math.abs(a.pts-b.pts),dmg:0};
+    if(w){S.res.dmg=Math.round(S.res.diff*w.mult);l.hp=Math.max(0,l.hp-S.res.dmg);w.mult+=STEP}
+    if(!a.hp||!b.hp||S.round>=MAXR){S.over=true;const d=a.hp-b.hp||b.sum-a.sum||Math.random()-.5;S.win=(d>0?a:b).id}
   }else S.over=S.round>=SOLO;
-  S.hist.push({loc:S.loc,pins:S.players.map(p=>p.pin),pts:S.players[0].pts,km:S.players[0].km});
+  S.hist.push({loc:S.loc,pins:S.players.map(p=>p.pin),pts:S.players.map(p=>p.pts),km:S.players.map(p=>p.km),dmg:S.res?.dmg||0,win:S.res?.win||null});
   S.phase='result';endsAt=S.mode==='duel'&&!S.over?Date.now()+AUTONEXT*1000:null;
   push();
 }
@@ -71,12 +76,12 @@ function apply(m){
   if(p.name!==m.name){p.name=m.name;ch=true}
   if(S.phase==='round'&&m.n===S.loc.n){
     if(!p.done&&okPin(m.pin))p.pin=m.pin;
-    if(m.skip===S.loc.n&&!p.skip){p.skip=true;ch=true}
+    if(S.mode==='solo'&&m.skip===S.loc.n&&!p.skip){p.skip=true;ch=true}
     if(m.locked===S.loc.n&&!p.done&&p.pin){p.done=true;ch=true;
       if(S.players.every(x=>x.done))return resolve();
       if(S.mode==='duel'){const r=Date.now()+RUSH*1000;endsAt=endsAt?Math.min(endsAt,r):r}}
     if(S.players.every(x=>x.skip))return startRound(true);
-  }else if(S.phase==='result'&&m.ready===S.loc.n&&!p.ready){
+  }else if(S.phase==='result'&&(S.over||S.mode==='solo')&&m.ready===S.loc.n&&!p.ready){
     p.ready=true;ch=true;
     if(S.players.every(x=>x.ready))return S.over?startMatch():startRound();
   }
@@ -88,10 +93,10 @@ function save(){store(SS,'geostan-room',role==='solo'||!role?null:{role,room,S:i
 /* ===== Связь: главный путь через Supabase Realtime (обычный порт 443), два публичных MQTT-брокера в запасе.
    Сообщение уходит по всем путям сразу, повторы не мешают. ===== */
 let nets=[];
-const topic=s=>'geostan-1/'+room+'/'+s;
+const topic=s=>'geostan-2/'+room+'/'+s;
 const RT=window.GS_RT??API.url.replace(/^http/,'ws')+'/realtime/v1/websocket?vsn=1.0.0&apikey='+API.key;
 function realtime(room,hear,up,got){
-  const T='realtime:geostan-'+room;let w,ref=0,dead=false,hb,again;
+  const T='realtime:geostan2-'+room;let w,ref=0,dead=false,hb,again;
   const tx=(topic,event,payload)=>w?.readyState===1&&w.send(JSON.stringify({topic,event,payload,ref:String(++ref),...(topic===T&&{join_ref:'1'})}));
   const n={connected:false,publish(t,d){tx(T,'broadcast',{type:'broadcast',event:t.slice(-1),payload:{d}})},end(){dead=true;clearInterval(hb);clearTimeout(again);w?.close()}};
   const open=()=>{ref=0;w=new WebSocket(RT);
@@ -152,7 +157,7 @@ function host(){role='host';room=newId(5);ME=freshMe();seenFoe=Date.now();endsAt
 function join(code){role='guest';room=code;ME=freshMe();S=null;endsAt=null;lastSeq=0;hostSeen=0;joinAt=Date.now();netOpen();save();render()}
 function toMenu(msg){
   if(nets.length){const s=isHost()?'h':'g';if(!msg)emit(s,{id:myId,bye:1});const o=nets;nets=[];setTimeout(()=>o.forEach(c=>c.end(true)),400)}
-  role=room=S=ME=null;endsAt=null;prev=null;store(SS,'geostan-room',null);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  role=room=S=ME=null;endsAt=null;prev=null;clearTimeout(seq);store(SS,'geostan-room',null);if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   $('pano').replaceChildren();shown=null;if(msg)toast(msg);render();
 }
 function act(o){Object.assign(ME,o);if(isHost())apply({...ME,n:S.loc?.n||0});else send();render()}
@@ -174,27 +179,28 @@ let awayShown=false,prev=null;
 let lastSec=null;
 function tick(){
   if(!S)return;
-  const l=endsAt?Math.max(0,Math.ceil((endsAt-Date.now())/1000)):null;
+  let l=endsAt?Math.max(0,Math.ceil((endsAt-Date.now())/1000)):null;
   if(S.phase==='round'){
-    const c=$('clock'),hot=l!=null&&l<=RUSH,t=l==null?'∞':hot?String(l):Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
-    if(c.firstElementChild.textContent!==t)c.firstElementChild.textContent=t;
-    c.style.setProperty('--p',l==null?100:hot?l/RUSH*100:Math.min(100,l/(S.cfg.time||l)*100));c.classList.toggle('hot',hot);$('edge').classList.toggle('on',l!=null&&l<=10&&!myself()?.done);
+    if(l!=null&&S.cfg.time)l=Math.min(l,S.cfg.time);
+    const c=$('clock'),hot=l!=null&&l<=RUSH,t=l==null?'':hot?String(l):Math.floor(l/60)+':'+String(l%60).padStart(2,'0');
+    c.hidden=l==null;if(c.textContent!==t)c.textContent=t;
+    c.classList.toggle('hot',hot);$('edge').classList.toggle('on',l!=null&&l<=10&&!myself()?.done);
     if(l!==lastSec&&l!=null&&l<=10&&l>0&&conf.tick)SND.play(l<=3?'tock':'tick');lastSec=l;
-  }else if(S.phase==='result'&&S.mode==='duel'&&!S.over&&!myself()?.ready)$('rnext').textContent='Дальше'+(l!=null?' ('+l+')':'');
+  }else if(S.phase==='result'&&endsAt){const b=$('rbar');if(b)b.style.width=Math.max(0,Math.min(100,(endsAt-Date.now())/AUTONEXT/10))+'%'}
 }
 const myself=()=>S?.players.find(p=>p.id===myId),foe=()=>S?.players.find(p=>p.id!==myId);
 
 /* ===== Карты ===== */
 const tiles=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Leaflet, '+'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
 const pinIcon=(c,flag)=>L.divIcon({className:'pin',iconSize:[30,40],iconAnchor:[15,39],html:`<svg viewBox="0 0 30 40"><path d="M15 1.500C7.500 1.500 1.500 7.500 1.500 15 1.500 25 15 38.500 15 38.500S28.500 25 28.500 15C28.500 7.500 22.500 1.500 15 1.500z" fill="${c}" stroke="#fff" stroke-width="2.500"/>${flag?'<path d="M11 8v15M11 8.500h10l-3 3.700 3 3.800H11" fill="none" stroke="#0a2a3a" stroke-width="2.400" stroke-linejoin="round"/>':'<circle cx="15" cy="15" r="5" fill="#fff"/>'}</svg>`});
-const MEC='#0675a3',FOEC='#e5362c';
+const MEC='#1296d4',FOEC='#f0443a';
 const cityBox=k=>{const[,,a,b,r]=CITY[k],y=r/111.3,x=y/Math.cos(a*Math.PI/180);return L.latLngBounds([a-y,b-x],[a+y,b+x])};
-let touched=false,gmap,rmap,mark,rlay,shown=null,panoN=null;
+let touched=false,seq=0,gmap,rmap,mark,rlay,shown=null,panoN=null;
 function fitCities(){const b=S.cfg.cities.map(cityBox).reduce((x,y)=>x.extend(y));gmap.invalidateSize();gmap.fitBounds(b,{animate:false})}
 function openRound(){
   if(!gmap){gmap=L.map('gmap',{zoomControl:true,worldCopyJump:true});gmap.attributionControl.setPrefix(false);tiles().addTo(gmap);
     gmap.on('click',e=>{if(!S||S.phase!=='round'||myself()?.done||ME.locked===S.loc.n)return;place([e.latlng.lat,e.latlng.lng]);SND.play('pin');act({pin:ME.pin})});
-    for(const ev of['pointerdown','wheel'])$('gmap').addEventListener(ev,()=>touched=true,{capture:true,passive:true});
+    for(const ev of['pointerdown','wheel'])$('gmap').addEventListener(ev,()=>{touched=true},{capture:true,passive:true});
     new ResizeObserver(()=>{if(S?.phase==='round'&&!touched&&$('gmap').clientWidth)fitCities();else gmap.invalidateSize({animate:false})}).observe($('gmap'))}
   mark?.remove();mark=null;ME.pin=null;touched=false;$('dock').classList.remove('open','big');
   fitCities();loadPano();
@@ -202,7 +208,7 @@ function openRound(){
 }
 function place(p){ME.pin=p;mark?mark.setLatLng(p):mark=L.marker(p,{icon:pinIcon(MEC),keyboard:false}).addTo(gmap)}
 function loadPano(back){
-  const[a,b]=at(S.loc.k,S.loc.i),cov=$('cover'),n=S.loc.n,t0=Date.now(),hold=back?0:S.mode==='duel'?1900:900;if(!back)drawCover();cov.classList.remove('off');
+  const[a,b]=at(S.loc.k,S.loc.i),cov=$('cover'),n=S.loc.n,t0=Date.now(),hold=back?0:holdMs();if(!back)drawCover();cov.classList.remove('off');
   const f=mk('iframe',{title:'Панорама улицы',allow:'fullscreen; accelerometer; gyroscope',src:`https://maps.google.com/maps?layer=c&cbll=${a.toFixed(5)},${b.toFixed(5)}&cbp=12,${S.loc.h},0,0,0&hl=ru&output=svembed`});
   const off=()=>{if(S?.loc?.n===n)cov.classList.add('off')};
   f.onload=()=>setTimeout(off,Math.max(500,hold-(Date.now()-t0)));setTimeout(off,7000);
@@ -215,8 +221,8 @@ function drawResult(all){
     h.pins.forEach((p,i)=>{if(!p)return;b.extend(p);const me=S.players[i].id===myId;
       L.polyline([p,ans],{color:me?MEC:FOEC,weight:4,className:'draw'}).addTo(rlay);
       L.marker(p,{icon:pinIcon(me?MEC:FOEC),title:S.players[i].name}).addTo(rlay)});
-    L.marker(ans,{icon:pinIcon('#ffc21a',true),title:'Правильное место',zIndexOffset:500}).addTo(rlay)});
-  rmap.fitBounds(b,{padding:[60,60],maxZoom:16,animate:false});
+    L.marker(ans,{icon:pinIcon('#ffcf3f',true),title:'Правильное место',zIndexOffset:500}).addTo(rlay)});
+  const bh=$('board').offsetHeight;rmap.fitBounds(b,{paddingTopLeft:[50,S.mode==='duel'&&!all?130:60],paddingBottomRight:[50,Math.min(bh+50,innerHeight*.7)],maxZoom:16,animate:false});
 }
 
 //@screens

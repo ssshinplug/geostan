@@ -11,9 +11,9 @@ open('index.html','w').write(f'''<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GeoStan: угадай место в Казахстане</title>
 <meta name="description" content="Тебя забрасывает на случайную улицу казахстанского города. Соло на 5 раундов и дуэли 1 на 1.">
-<meta name="theme-color" content="#0b93bd"><link rel="icon" href="{icon}">
+<meta name="theme-color" content="#0c0e11"><link rel="icon" href="{icon}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;800&display=swap">
 <style>/* Leaflet 1.9.4, BSD-2-Clause */
 {lc}</style>
 <style>{R('style.css')}</style></head><body>

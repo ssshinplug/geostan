@@ -1,24 +1,4 @@
-/* Значки городов: 24×24, линия текущим цветом */
-const ART={
-ast:'<circle cx="12" cy="6" r="3.500"/><path d="M9 9.500 12 12l3-2.500M12 12v9M10 21l1-9M14 21l-1-9M7 21h10"/>',
-ala:'<path d="M12 8c-2-2-7-1.500-7 4 0 5 3.500 9 5 9 1 0 1-.6 2-.6s1 .6 2 .6c1.500 0 5-4 5-9 0-5.500-5-6-7-4zM12 8c0-2 1-4.500 4-5"/>',
-shy:'<path d="M12 14c-4 0-5.500-3-5.500-9L9.500 7 12 3l2.500 4 3-2c0 6-1.500 9-5.500 9zM12 14v7M12 20c-3 0-5-1.500-5.500-4M12 20c3 0 5-1.500 5.500-4"/>',
-akt:'<path d="M2 20c3-9 6-12 10-12s7 3 10 12zM8 14h.01M12 12h.01M15 15h.01M17 5a2 2 0 1 0 .01 0"/>',
-kok:'<path d="M3 14 9 5l4 6 2-3 6 6M3 17c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 6 0M6 20.500c2-1 4-1 6 0s4 1 6 0"/>',
-shu:'<path d="M12 2 7.500 9H10l-4 6h4l-1 0-4 4h14l-4-4h3l-4-6h2.500zM12 19v3"/>',
-kar:'<path d="M9 9h6v8H9zM8 9h8l-1-3H9zM8 17h8v3H8zM12 6V4M9 4a3 3 0 0 1 6 0M12 11.500v3M4 12H2M22 12h-2"/>',
-pav:'<path d="M3 15h18l-3 4H6zM12 15V4l6 8h-6M12 6l-5 6h5M3 22c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/>',
-kos:'<path d="M12 22V7M12 7c-2-1.500-2-3.500 0-5 2 1.500 2 3.500 0 5zM12 12c-3 0-4-2-4-4 3 0 4 2 4 4zM12 12c3 0 4-2 4-4-3 0-4 2-4 4zM12 17c-3 0-4-2-4-4 3 0 4 2 4 4zM12 17c3 0 4-2 4-4-3 0-4 2-4 4z"/>',
-tar:'<path d="M4 21V11h16v10M12 2 7 11h10zM9.500 21v-4a2.500 2.500 0 0 1 5 0v4M2 21h20"/>',
-sem:'<path d="M2 17h20M6 21V5M18 21V5M6 6c2 7 10 7 12 0M2 12c2-1 3.500-3 4-6M22 12c-2-1-3.500-3-4-6M10 11v6M14 11v6"/>',
-osk:'<circle cx="12" cy="9" r="3"/><path d="M12 6V2M12 12v10M9 9H5M19 9h-4M9.900 6.900 7 4M14.100 6.900 17 4M9.900 11.100 7 14M14.100 11.100 17 14M12 20c2 0 4-1 5-3"/>',
-kyz:'<path d="M12 2c3 3 4 6 4 9v5H8v-5c0-3 1-6 4-9zM8 12l-3 4v3l3-3M16 12l3 4v3l-3-3M10 19l2 3 2-3"/><circle cx="12" cy="9" r="1.500"/>',
-akz:'<circle cx="12" cy="4.500" r="2"/><path d="M12 6.500V21M8 10h8M4 13c0 5 4 8 8 8s8-3 8-8M4 13l-1.500 2.500M4 13l2.500 1.500M20 13l1.500 2.500M20 13l-2.500 1.500"/>',
-aty:'<path d="M2 12c4-6 11-7 15 0-4 7-11 6-15 0zM17 12l5-4v8zM6.500 11h.01M10 9c1 2 1 4 0 6"/>',
-ura:'<path d="M4 21V10l4-3 4 3v11M12 21V7l3-4 5 4v14M2 21h20M8 14v3M16 11v3M16 17v1"/>',
-pet:'<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10M12 6 9.500 3.500M12 6l2.500-2.500M12 18l-2.500 2.500M12 18l2.500 2.500M6.500 8.800 3 9.500M17.500 8.800l3.500.7M6.500 15.200 3 14.500M17.500 15.200l3.500-.7"/>',
-tur:'<path d="M5 21v-9h14v9M5 12c0-5 4-6 7-9 3 3 7 4 7 9M2 21h20M10 21v-3a2 2 0 0 1 4 0v3M2.500 21V9M21.500 21V9M12 3V1.500"/>'};
 const svg=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const GEAR=svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',2.4),CROSS=svg('<path d="M6 6l12 12M18 6 6 18"/>',2.8);
-const LOGO='Ge<svg viewBox="0 0 40 50"><path d="M20 1A19 19 0 0 0 1 20c0 14 19 29 19 29s19-15 19-29A19 19 0 0 0 20 1z" fill="#ffc21a"/><path d="M20 30V18M20 19c0-8-9-9-9-3 0 4 5 4 5 1M20 19c0-8 9-9 9-3 0 4-5 4-5 1M14 25l6 5 6-5" fill="none" stroke="#0a2a3a" stroke-width="2.800" stroke-linecap="round"/></svg>Stan';
-const SUN=`<svg class="load" viewBox="0 0 48 48" fill="#ffc21a" aria-hidden="true"><circle cx="24" cy="24" r="11"/>${Array.from({length:12},(_,i)=>`<path d="M22.500 10 24 1l1.500 9z" transform="rotate(${i*30} 24 24)"/>`).join('')}</svg>`;
+const GEAR=svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'),CROSS=svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+FLAG=svg('<path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/>'),SWAP=svg('<path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/>'),DOOR=svg('<path d="M14 4H6v16h8M10 12h11M17 8l4 4-4 4"/>');
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M16 6a7.500 7.500 0 0 0-7.500 7.500C8.500 19 16 26.500 16 26.500S23.500 19 23.500 13.500A7.500 7.500 0 0 0 16 6z" fill="#0c0e11"/><circle cx="16" cy="13.500" r="2.800" fill="#fff"/></svg>GeoStan';

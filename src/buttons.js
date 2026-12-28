@@ -1,14 +1,15 @@
 /* ===== Кнопки ===== */
 document.querySelectorAll('.logo').forEach(e=>e.innerHTML=LOGO);
-$('rays').innerHTML=Array.from({length:32},(_,i)=>`<path d="M1124 224 1130 ${i%2?176:150} 1136 224z" fill="#ffc21a" opacity=".9" transform="rotate(${i*11.25} 1130 330)"/>`).join('');
 document.querySelectorAll('[data-set]').forEach(b=>{b.innerHTML=GEAR;b.onclick=()=>{$('s-snd').checked=!!conf.snd;$('s-vol').value=conf.vol;$('s-tick').checked=!!conf.tick;$('s-anim').checked=!!conf.anim;$('dset').showModal()}});
 document.querySelectorAll('[data-close]').forEach(b=>{b.innerHTML=CROSS;b.onclick=()=>b.closest('dialog').close()});
 document.querySelector('[data-close2]').onclick=()=>$('dblock').close();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!['bguess','rnext'].includes(b.id)&&!b.matches('.city'))SND.play('click')},true);
-$('cities').append(...KEYS.map(k=>{const b=mk('button',{type:'button',className:'city'+(CITY[k][0].length>9?' long':''),title:CITY[k][0],onclick:()=>{conf.cities=conf.cities.includes(k)?conf.cities.filter(x=>x!==k):[...conf.cities,k];saveConf();SND.play('toggle');drawMenu()}});b.innerHTML=svg(ART[k]);b.append(mk('span',{textContent:CITY[k][0]}));b.dataset.k=k;return b}));
-$('call').onclick=()=>{conf.cities=[...KEYS];saveConf();drawMenu()};
-$('cnone').onclick=()=>{conf.cities=[];saveConf();drawMenu()};
+$('cities').append(...KEYS.map(k=>{const b=mk('button',{type:'button',className:'city',textContent:CITY[k][0],onclick:()=>toggleCity(k)});b.dataset.k=k;return b}));
+$('mmode').onclick=e=>{if(e.target.dataset.v){tab=e.target.dataset.v;store(LS,'geostan-tab',tab);$('jerr').textContent='';drawMenu()}};
+$('lexit').innerHTML=CROSS;$('tback').innerHTML=FLAG;$('tskip').innerHTML=SWAP;$('texit').innerHTML=DOOR;
+$('call').onclick=()=>{conf.cities=[...KEYS];saveConf();drawMenu();drawBg()};
+$('cnone').onclick=()=>{conf.cities=[];saveConf();drawMenu();drawBg()};
 $('segtime').onclick=e=>{if(e.target.dataset.v){conf.time=+e.target.dataset.v;saveConf();drawMenu()}};
 $('segmove').onclick=e=>{if(e.target.dataset.v){conf.move=+e.target.dataset.v;saveConf();drawMenu()}};
 $('s-snd').onchange=e=>{conf.snd=+e.target.checked;saveConf();SND.play('toggle')};
@@ -29,12 +30,12 @@ $('aguest').onclick=()=>{Acc.guest();enter()};
 $('mprof').onclick=()=>{drawProf();$('dprof').showModal()};
 $('pout').onclick=()=>{const g=acc.guest;$('dprof').close();Acc.out();amode=g?'up':'in';render()};
 /* игра */
-$('bsolo').onclick=solo;$('bduel').onclick=()=>{$('jerr').textContent='';$('dduel').showModal()};$('bhost').onclick=host;
+$('bsolo').onclick=solo;$('bhost').onclick=host;
 $('fjoin').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(c))join(c);else $('jerr').textContent='В коде 5 латинских букв и цифр.'};
 $('lcopy').onclick=async()=>{const u=location.href.split('#')[0]+'#'+room;if(!/^http/.test(u))return toast('Ссылка появится, когда игра будет на сайте. Пока отправь код '+room+'.');try{await navigator.clipboard.writeText(u);toast('Ссылка скопирована')}catch{lobbyNote('Ссылка: '+u)}};
 $('lstart').onclick=()=>S.players[1]&&startMatch();
 $('lexit').onclick=$('rmenu').onclick=()=>toMenu();
-let sure=0;$('texit').onclick=()=>{if(sure){sure=0;$('texit').textContent='Выйти';toMenu();return}sure=1;$('texit').textContent='Точно выйти?';setTimeout(()=>{sure=0;$('texit').textContent='Выйти'},3000)};
+$('texit').onclick=()=>{$('xnote').textContent=S?.mode==='duel'?'Дуэль закончится для обоих.':'Результат этой игры не сохранится.';$('dexit').showModal()};$('xyes').onclick=()=>{$('dexit').close();toMenu()};$('xno').onclick=()=>$('dexit').close();
 $('tback').onclick=()=>loadPano(true);
 $('tskip').onclick=()=>act({skip:S.loc.n});
 $('bguess').onclick=()=>{if(ME.pin){SND.play('lock');act({locked:S.loc.n})}};
@@ -47,7 +48,7 @@ dock.onpointerleave=e=>{if(e.pointerType!=='touch')shrink=setTimeout(()=>dock.cl
 dock.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')dock.classList.add('big')});
 $('lock').onpointerdown=()=>dock.classList.remove('big');
 addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')dock.classList.remove('big')},0));
-addEventListener('keydown',e=>{if(e.repeat||document.querySelector('dialog[open]')||/INPUT|BUTTON|^A$/.test(e.target.tagName))return;if(e.key===' '||e.key==='Enter'){if(shown==='game'&&!$('bguess').disabled){e.preventDefault();$('bguess').click()}else if(shown==='res'&&!$('rnext').disabled){e.preventDefault();$('rnext').click()}}});
+addEventListener('keydown',e=>{if(e.repeat||document.querySelector('dialog[open]')||/INPUT|BUTTON|^A$/.test(e.target.tagName))return;if(e.key===' '||e.key==='Enter'){if(shown==='game'&&!$('bguess').disabled){e.preventDefault();$('bguess').click()}else if(shown==='res'&&!$('ract').hidden&&!$('rnext').disabled){e.preventDefault();$('rnext').click()}}});
 /* Окна предпросмотра запрещают чужие картинки и фреймы: говорим об этом сразу */
 const blocked=()=>{if(!$('dblock').open)$('dblock').showModal()};
 document.addEventListener('securitypolicyviolation',e=>{if(/google\.com\/maps|openstreetmap/.test(e.blockedURI)||/^(frame|child)-src/.test(e.effectiveDirective))blocked()});

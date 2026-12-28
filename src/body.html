@@ -1,96 +1,77 @@
-<div id="scene" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-<g class="rays" id="rays"></g><circle cx="1130" cy="330" r="92" fill="#ffc21a"/>
-<g class="cloud" fill="#fff" opacity=".85"><path d="M80 190h230a34 34 0 0 0-8-67 56 56 0 0 0-104-20 44 44 0 0 0-70 26 31 31 0 0 0-48 61z"/></g>
-<g class="cloud b" fill="#fff" opacity=".6"><path d="M80 330h180a27 27 0 0 0-6-54 45 45 0 0 0-84-16 35 35 0 0 0-56 21 25 25 0 0 0-34 49z"/></g>
-<g class="bird" fill="none" stroke="#0a2a3a" stroke-width="5" stroke-linecap="round"><path d="M300 200q24-22 44 2 20-24 44-2M352 204l-8 9"/></g>
-<path d="M0 640 150 470l90 70 160-210 130 150 90-80 150 190 170-250 150 180 110-110 130 150 120-130 150 170v320H0z" fill="#58b5d2"/>
-<path d="m400 330 62 71-34 26-30-20-32 24-30-32zM940 350l52 63-30 18-26-18-34 20-14-23zM1200 420l40 46-22 14-24-16-26 6z" fill="#fff"/>
-<path d="M0 720 200 560l120 90 170-140 160 150 190-130 180 150 190-120 170 110 220-130v400H0z" fill="#1f83ac"/>
-<g fill="#0c5a7c"><path d="M250 760V655h54v105zM312 760V620h40v140zM360 760v-90h62v90zM1010 760V640h46v120zM1064 760v-86h70v86zM1290 760V650h44v110zM1342 760V610h36v150zM1386 760v-70h64v70z"/>
-<path d="M560 760c60-10 96-70 112-170 10 90 60 158 134 170z"/>
-<path d="m905 760 12-118q-24-10-26-42h58q-2 32-26 42l12 118z"/><path d="M1180 760v-66h84v66z"/><path d="M1182 694q-6-46 40-62 46 16 40 62zM1166 760V640l5-14 5 14v120zM1268 760V640l5-14 5 14v120z"/></g>
-<circle cx="920" cy="594" r="25" fill="#ffc21a"/>
-<path d="M0 760q400-70 800-26t800-20v186H0z" fill="#1f8a5f"/>
-<path d="M0 806q420-50 820-20t780-16v130H0z" fill="#2aa774"/>
-<path d="M0 838h1600v62H0z" fill="#36505e"/><path d="M0 867h1600" stroke="#fff" stroke-width="5" stroke-dasharray="54 40"/>
-<g class="car"><path d="M40 858v-22q0-10 12-11l26-3 20-24q5-6 14-6h52q10 0 15 7l16 23 22 5q9 2 9 12v19z" fill="#fff"/><path d="M92 822l14-18q3-4 8-4h20v22zM142 822v-22h20q6 0 9 5l11 17z" fill="#13a9c9"/><path d="M136 792v-40" stroke="#0a2a3a" stroke-width="6"/><circle cx="136" cy="742" r="15" fill="#0a2a3a"/><circle cx="141" cy="742" r="6" fill="#ffc21a"/><circle cx="82" cy="858" r="17" fill="#0a2a3a"/><circle cx="184" cy="858" r="17" fill="#0a2a3a"/><circle cx="82" cy="858" r="7" fill="#c6dee7"/><circle cx="184" cy="858" r="7" fill="#c6dee7"/></g>
-</svg></div>
+<div id="bg" aria-hidden="true"><div id="bmap"></div></div>
 
-<main id="auth"><div class="auth">
- <h1 class="logo" aria-label="GeoStan"></h1>
+<main id="auth"><div class="wrap"><section class="card">
+ <header class="head"><h1 class="logo"></h1></header>
+ <p class="lead">Угадывай место по панораме улиц Казахстана</p>
  <p class="invite" id="invite" hidden></p>
- <form class="sheet" id="fauth">
-  <fieldset class="seg" id="amode" aria-label="Вход или регистрация"><div><button type="button" data-v="in">Вход</button><button type="button" data-v="up">Регистрация</button></div></fieldset>
+ <form id="fauth">
+  <div class="seg" id="amode" role="group" aria-label="Вход или регистрация"><button type="button" data-v="in">Вход</button><button type="button" data-v="up">Регистрация</button></div>
   <label class="field"><span>Логин</span><input class="in" id="alogin" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
   <label class="field"><span>Пароль</span><div class="pw"><input class="in" id="apass" name="password" type="password" maxlength="72"><button type="button" id="apeek">Показать</button></div></label>
   <p class="err" id="aerr" role="alert"></p>
   <button class="btn go" id="ago"></button>
-  <button type="button" class="link" id="aguest">Играть гостем</button>
+  <button type="button" class="btn" id="aguest">Играть гостем</button>
   <p class="tiny" id="ahint"></p>
  </form>
-</div></main>
+</section></div></main>
 
-<main id="menu" hidden><div class="menu">
- <div class="top"><button class="me" id="mprof"></button><button class="icon" data-set aria-label="Настройки"></button></div>
- <div class="cols">
-  <section>
-   <h1 class="logo" aria-label="GeoStan"></h1>
-   <p class="lead">Тебя забросит на случайную улицу Казахстана. Угадай, где ты.</p>
-   <div class="modes">
-    <button class="mode a" id="bsolo"><i><svg viewBox="0 0 48 48"><path d="M24 4a15 15 0 0 0-15 15c0 11 15 25 15 25s15-14 15-25A15 15 0 0 0 24 4z" fill="#0a2a3a"/><circle cx="24" cy="19" r="6" fill="#ffc21a"/></svg></i><span><b>Соло</b><small>5 раундов, до 25 000 очков</small></span></button>
-    <button class="mode b" id="bduel"><i><svg viewBox="0 0 48 48"><path d="M16 6A12 12 0 0 0 4 18c0 9 12 20 12 20s12-11 12-20A12 12 0 0 0 16 6z" fill="#fff"/><path d="M32 12a11 11 0 0 0-11 11c0 8 11 19 11 19s11-11 11-19a11 11 0 0 0-11-11z" fill="#ffc21a" stroke="#0675a3" stroke-width="3"/><circle cx="16" cy="18" r="4.500" fill="#0675a3"/><circle cx="32" cy="23" r="4" fill="#0675a3"/></svg></i><span><b>Дуэль 1 на 1</b><small>Против друга по коду комнаты</small></span></button>
-   </div>
-   <div class="stats" id="mstats"></div>
-  </section>
-  <section class="sheet">
-   <div class="chead"><h2 id="ccount"></h2><div><button type="button" class="link" id="call">Все</button><button type="button" class="link" id="cnone">Снять все</button></div></div>
-   <div class="cities" id="cities"></div>
-  </section>
+<main id="menu" hidden><div class="wrap"><section class="card">
+ <header class="head"><h1 class="logo"></h1><button class="me" id="mprof"></button><button class="icon" data-set aria-label="Настройки"></button></header>
+ <div class="scroll">
+  <div class="seg big" id="mmode" role="group" aria-label="Режим игры"><button type="button" data-v="solo" id="tsolo">Соло</button><button type="button" data-v="duel" id="bduel">Дуэль</button></div>
+  <div id="psolo"><div class="stats" id="mstats"></div></div>
+  <div id="pduel" hidden>
+   <div class="opt" id="segtime"><span>Время на раунд</span><div class="seg" role="group" aria-label="Время на раунд"><button type="button" data-v="60">1 мин</button><button type="button" data-v="120">2 мин</button><button type="button" data-v="180">3 мин</button><button type="button" data-v="0">∞</button></div></div>
+   <div class="opt" id="segmove"><span>Движение</span><div class="seg" role="group" aria-label="Движение"><button type="button" data-v="1">Можно ходить</button><button type="button" data-v="0">Один кадр</button></div></div>
+  </div>
+  <div class="chead"><h2>Города <span id="ccount"></span></h2><button type="button" class="link" id="call">Все</button><button type="button" class="link" id="cnone">Сбросить</button></div>
+  <div class="cities" id="cities"></div>
  </div>
-</div></main>
+ <footer class="foot">
+  <button class="btn go" id="bsolo">Играть</button>
+  <div id="fduel" hidden><button class="btn go" id="bhost">Создать комнату</button>
+   <form class="join" id="fjoin"><input class="in" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Код друга" aria-label="Код комнаты"><button class="btn">Войти</button></form>
+   <p class="err" id="jerr" role="alert"></p></div>
+ </footer>
+</section></div></main>
 
-<main id="lobby" hidden><div class="lobby"><div class="sheet">
-  <h2 id="ltitle"></h2><div class="code" id="lcode"></div>
-  <p id="lhint">Отправь другу код или ссылку, и вы попадёте в одну игру.</p>
-  <div class="vs" id="lvs"></div>
-  <p class="tiny" id="lcfg"></p>
-  <p class="err" id="lerr" role="status" hidden></p>
-  <div class="row"><button class="btn go" id="lstart">Начать дуэль</button><button class="btn" id="lcopy">Скопировать ссылку</button><button class="btn" id="lexit">Выйти</button></div>
-</div></div></main>
+<main id="lobby" hidden><div class="wrap"><section class="card">
+ <header class="head"><h2 id="ltitle"></h2><button class="icon" id="lexit" aria-label="Выйти из комнаты"></button></header>
+ <div class="code" id="lcode"></div>
+ <button class="btn" id="lcopy">Скопировать ссылку</button>
+ <div class="slots" id="lvs"></div>
+ <p class="tiny" id="lcfg"></p>
+ <ul class="rules"><li>У обоих 6000 здоровья. Кто ближе, наносит урон на разницу очков.</li><li>Выиграл раунд: твой множитель урона растёт на 0,5.</li><li>После первого ответа у соперника остаётся 15 секунд.</li></ul>
+ <p class="err" id="lerr" role="status" hidden></p>
+ <button class="btn go" id="lstart">Начать дуэль</button>
+</section></div></main>
 
 <main id="game" hidden>
  <div id="pano"></div><div id="lock" hidden></div><div id="edge"></div>
- <div class="hud"><div class="pl" id="hme"></div><div class="mid"><div class="clock" id="clock"><span></span></div><div class="rn" id="rn"></div></div><div class="pl foe" id="hfoe"></div></div>
- <div class="tools"><button class="icon" data-set aria-label="Настройки"></button><button class="btn" id="tback">К старту</button><button class="btn" id="tskip"></button><button class="btn" id="texit">Выйти</button></div>
- <button class="btn go" id="mapbtn">Открыть карту</button>
+ <div class="hud"><div class="pl" id="hme"></div><div class="mid"><div class="rn" id="rn"></div><div class="clock" id="clock" hidden></div></div><div class="pl foe" id="hfoe"></div></div>
+ <div class="tools"><button class="icon" id="tback" aria-label="Вернуться к старту" title="Вернуться к старту"></button><button class="icon" id="tskip" aria-label="Другое место" title="Другое место"></button><button class="icon" data-set aria-label="Настройки" title="Настройки"></button><button class="icon" id="texit" aria-label="Выйти" title="Выйти"></button></div>
+ <button class="btn go" id="mapbtn">Карта</button>
  <div class="dock" id="dock"><div class="jump" id="jump"></div><div class="box"><div id="gmap"></div></div>
   <div class="acts2"><button class="btn" id="closemap">Улица</button><button class="btn go" id="bguess" disabled></button></div></div>
  <div id="cover"></div>
 </main>
 
 <main id="res" hidden><div id="rmap"></div>
- <div class="panel"><div><h2 id="rtitle"></h2><div id="rbody"></div><p class="sub" id="rsub"></p></div>
- <div class="side"><button class="btn go" id="rnext"></button><button class="btn" id="rmenu">В меню</button></div></div></main>
+ <div class="hud" id="rhud"><div class="pl" id="rme"></div><div class="mid"><div class="rn" id="rrn"></div></div><div class="pl foe" id="rfoe"></div></div>
+ <section class="board" id="board"><div id="rbody"></div><p class="sub" id="rsub"></p>
+ <div class="acts" id="ract"><button class="btn go" id="rnext"></button><button class="btn" id="rmenu">В меню</button></div></section></main>
 
-<dialog id="dset" aria-label="Настройки"><div class="sheet"><div class="dh"><h2>Настройки</h2><button class="icon" data-close aria-label="Закрыть"></button></div>
+<dialog id="dset" aria-label="Настройки"><div class="dlg"><header class="head"><h2>Настройки</h2><button class="icon" data-close aria-label="Закрыть"></button></header>
  <label class="set">Звуки<input type="checkbox" class="sw" id="s-snd"></label>
  <label class="set">Громкость<input type="range" id="s-vol" min="0" max="100"></label>
  <label class="set">Тиканье в конце раунда<input type="checkbox" class="sw" id="s-tick"></label>
  <label class="set">Анимации<input type="checkbox" class="sw" id="s-anim"></label>
 </div></dialog>
 
-<dialog id="dduel" aria-label="Дуэль"><div class="sheet"><div class="dh"><h2>Дуэль 1 на 1</h2><button class="icon" data-close aria-label="Закрыть"></button></div>
- <fieldset class="seg" id="segtime"><legend>Время на раунд</legend><div><button type="button" data-v="60">1 мин</button><button type="button" data-v="120">2 мин</button><button type="button" data-v="300">5 мин</button><button type="button" data-v="0">Без лимита</button></div></fieldset>
- <fieldset class="seg" id="segmove"><legend>Движение</legend><div><button type="button" data-v="1">Можно ходить</button><button type="button" data-v="0">Один кадр</button></div></fieldset>
- <button class="btn go" id="bhost">Создать комнату</button>
- <div class="or">или войди к другу</div>
- <form class="join" id="fjoin"><input class="in" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Код комнаты" aria-label="Код комнаты"><button class="btn">Войти</button></form>
- <p class="err" id="jerr" role="alert"></p>
- <p class="tiny">У обоих по 6000 здоровья. Кто ближе к месту, тот бьёт на разницу очков. После первого ответа у второго остаётся 15 секунд.</p>
-</div></dialog>
+<dialog id="dprof" aria-label="Профиль"><div class="dlg"><header class="head"><h2 id="pname"></h2><button class="icon" data-close aria-label="Закрыть"></button></header>
+ <div class="grid4" id="pstats"></div><p class="tiny" id="pnote"></p><button class="btn" id="pout"></button></div></dialog>
 
-<dialog id="dprof" aria-label="Профиль"><div class="sheet"><div class="dh"><h2 id="pname"></h2><button class="icon" data-close aria-label="Закрыть"></button></div>
- <div class="grid4" id="pstats"></div><p class="tiny" id="pnote" style="margin-bottom:14px"></p><button class="btn" id="pout"></button></div></dialog>
+<dialog id="dexit" aria-label="Выйти из игры"><div class="dlg"><header class="head"><h2>Выйти из игры?</h2></header><p class="tiny" id="xnote"></p><button class="btn go" id="xyes">Выйти</button><button class="btn" id="xno">Остаться</button></div></dialog>
 
-<dialog id="dblock" aria-label="Игра заблокирована"><div class="sheet"><div class="dh"><h2>Здесь игра не запустится</h2></div><p style="margin-bottom:20px">Это окно не пускает панорамы и карту. Открой игру по ссылке на сайт или скачай файл и запусти его в Chrome или Edge.</p><button class="btn go" data-close2>Понятно</button></div></dialog>
+<dialog id="dblock" aria-label="Игра заблокирована"><div class="dlg"><header class="head"><h2>Здесь игра не запустится</h2></header><p>Это окно не пускает панорамы и карту. Открой игру по ссылке на сайт или скачай файл и запусти его в Chrome или Edge.</p><button class="btn go" data-close2>Понятно</button></div></dialog>
 <canvas id="conf" hidden></canvas><div id="toast" role="status" hidden></div>
