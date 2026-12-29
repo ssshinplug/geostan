@@ -79,7 +79,7 @@ function drawGame(){
 function countUp(e,to,fmt=num){
   if(still()||!to){e.textContent=fmt(to);return}
   const t0=performance.now(),D=900;let beep=0;
-  const f=t=>{if(!e.isConnected)return;const k=Math.min(1,(t-t0)/D);e.textContent=fmt(to*(1-(1-k)**3));if(k<1){if(t-beep>70){beep=t;SND.play('count')}requestAnimationFrame(f)}};requestAnimationFrame(f);
+  const f=()=>{if(!e.isConnected)return;const t=performance.now(),k=Math.min(1,(t-t0)/D);e.textContent=fmt(to*(1-(1-k)**3));if(k<1){if(t-beep>70){beep=t;SND.play('count')}requestAnimationFrame(f)}};requestAnimationFrame(f);
 }
 let resN=null;
 const at2=(ms,f)=>{const n=S.loc.n;return setTimeout(()=>S?.loc?.n===n&&S.phase==='result'&&f(),still()?0:ms)};
@@ -100,7 +100,7 @@ function duelRound(me,f){
   if(W)at2(1700,()=>{const el=$(L===me?'rme':'rfoe'),h=el.querySelector('.hp');h.children[0].style.width=h.children[1].style.width=L.hp/HP*100+'%';countDown(h.children[2],r.hp[ix(L)],L.hp);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');SND.play(L===me?'hit':'deal')});
   at2(2500,()=>{bump.classList.remove('hide');if(W){const e=$(W===me?'rme':'rfoe').querySelector('em');e.textContent=fx(W.mult);e.className='up pop'}});
 }
-function countDown(e,a,b){if(still()){e.textContent=num(b);return}const t0=performance.now(),f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/800));e.textContent=num(a+(b-a)*k);if(k<1&&e.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function countDown(e,a,b){if(still()){e.textContent=num(b);return}const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/800);e.textContent=num(a+(b-a)*k);if(k<1&&e.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function duelFinal(me,f){
   const a=S.players.indexOf(me),z=1-a,won=S.win===me.id;$('rhud').hidden=true;
   const row=(c,...x)=>mk('div',{className:'tr '+c},...x.map(v=>v instanceof Node?v:mk('span',{textContent:v})));
@@ -145,7 +145,7 @@ function confetti(){
   if(still())return;const c=$('conf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,C=['#fff','#1296d4','#ffcf3f','#a3adb9'];
   const P=Array.from({length:130},()=>({x:W/2+(Math.random()-.5)*W*.5,y:H*.55,vx:(Math.random()-.5)*15,vy:-8-Math.random()*13,r:Math.random()*6,s:5+Math.random()*7,c:C[rnd(5)]}));
   c.hidden=false;const t0=performance.now();
-  const f=t=>{x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=.12;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(t-t0<2600)requestAnimationFrame(f);else c.hidden=true};requestAnimationFrame(f);
+  const f=t=>{x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=.12;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(performance.now()-t0<2600)requestAnimationFrame(f);else c.hidden=true};requestAnimationFrame(f);
 }
 function render(){
   const v=!acc?'auth':!role?'menu':!S||S.phase==='lobby'?'lobby':S.phase==='round'?'game':'res';

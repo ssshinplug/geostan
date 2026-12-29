@@ -103,7 +103,7 @@ strong,b,.num{font-variant-numeric:tabular-nums}
 #hme.solo{width:min(250px,100%)}
 .tools{position:absolute;left:14px;bottom:26px;display:grid;gap:8px}.tools .icon,#mapbtn{background:#0c0e11e6}.tools .icon:hover{background:var(--s3)}
 /* справа остаётся место для компаса и зума Google, снизу для подписи Google */
-.dock{position:absolute;right:74px;bottom:26px;width:min(330px,calc(100vw - 160px));display:grid;gap:8px;transition:width .2s}
+.dock{position:absolute;right:74px;bottom:42px;width:min(330px,calc(100vw - 160px));display:grid;gap:8px;transition:width .2s}
 .box{height:210px;border-radius:18px;overflow:hidden;transition:height .2s;position:relative;isolation:isolate;background:#e9e6e0;box-shadow:0 0 0 3px #0c0e11e6}
 .dock.big{width:min(700px,calc(100vw - 160px))}.dock.big .box{height:min(480px,calc(100dvh - 270px))}
 .dock .btn{min-height:50px}.dock .btn:disabled{background:#0c0e11e6!important;color:#c3cbd4!important}
